@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdf-qa-engine
+  labels:
+    app: pdf-qa-engine
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pdf-qa-engine
+  template:
+    metadata:
+      labels:
+        app: pdf-qa-engine
+    spec:
+      containers:
+        - name: pdf-qa-engine
+          image: pdf-qa-engine:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8501
+          envFrom:
+            - secretRef:
+                name: pdf-qa-secrets
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "3Gi"
+              cpu: "1500m"
+          livenessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            initialDelaySeconds: 30
+            periodSeconds: 10
